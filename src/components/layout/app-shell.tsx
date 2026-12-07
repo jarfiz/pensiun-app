@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
+  mobileLabel: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   description: string;
@@ -35,30 +36,35 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   {
     label: "Dasbor",
+    mobileLabel: "Dasbor",
     href: "/",
     icon: LayoutDashboard,
     description: "Ringkasan KPI & proyeksi pensiun",
   },
   {
     label: "Monitoring Pensiun",
+    mobileLabel: "Monitoring",
     href: "/monitoring",
     icon: CalendarClock,
     description: "Pantau TMT & urgensi pensiun",
   },
   {
     label: "Data Pegawai",
+    mobileLabel: "Pegawai",
     href: "/pegawai",
     icon: Users,
     description: "Master data pegawai & arsip",
   },
   {
     label: "Impor & Laporan",
+    mobileLabel: "Laporan",
     href: "/impor-laporan",
     icon: FileSpreadsheet,
     description: "Impor Excel BRIDA & cetak laporan",
   },
   {
     label: "Pengaturan",
+    mobileLabel: "Pengaturan",
     href: "/pengaturan",
     icon: Settings,
     description: "Konfigurasi BUP, TMT & instansi",
@@ -265,12 +271,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
-        <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Button
               variant="outline"
               size="icon"
-              className="lg:hidden"
+              className="size-10 shrink-0 lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu navigasi"
             >
@@ -291,21 +297,62 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="hidden items-center gap-3 text-xs font-medium text-slate-500 sm:flex">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
             {session?.user?.name && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700">
-                <User className="size-3.5 text-[#1E3A5F]" />
-                <span className="max-w-[160px] truncate">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-slate-700 sm:px-2.5">
+                <User className="size-3.5 shrink-0 text-[#1E3A5F]" />
+                <span className="max-w-[96px] truncate sm:max-w-[160px]">
                   {session.user.name}
                 </span>
               </span>
             )}
-            <span>{todayLabel}</span>
+            <span className="hidden sm:inline">{todayLabel}</span>
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
+        <main className="min-w-0 flex-1 p-3.5 pb-24 sm:p-4 sm:pb-24 lg:p-6 lg:pb-6">
+          {children}
+        </main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Navigasi Bawah"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs lg:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors",
+                  isActive
+                    ? "text-[#1E3A5F] font-semibold"
+                    : "text-slate-500 hover:text-slate-900"
+                )}
+              >
+                {isActive && (
+                  <span className="absolute inset-x-3 top-0 h-0.5 rounded-b-full bg-[#1E3A5F]" />
+                )}
+                <Icon
+                  className={cn(
+                    "size-4.5",
+                    isActive ? "text-[#1E3A5F]" : "text-slate-500"
+                  )}
+                />
+                <span className="truncate max-w-full">{item.mobileLabel}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
