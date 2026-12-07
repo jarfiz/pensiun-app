@@ -1,5 +1,7 @@
+import { eq } from "drizzle-orm";
+import { createManagedUser } from "@/lib/user-management";
 import { db } from "./index";
-import { appSettings, units } from "./schema";
+import { appSettings, units, user } from "./schema";
 
 export const DEFAULT_UNITS = [
   {
@@ -58,8 +60,51 @@ export async function ensureDefaultSeed(): Promise<void> {
   return globalForSeed.seedPromise;
 }
 
+export async function ensureSeedAdmin(): Promise<void> {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  const adminName = process.env.ADMIN_NAME?.trim() || "Administrator BRIDA";
+
+  if (!adminEmail || !adminPassword) {
+    console.log(
+      "ADMIN_EMAIL atau ADMIN_PASSWORD belum diatur di .env — lewati seed Admin Utama."
+    );
+    return;
+  }
+
+  const existing = await db
+    .select({ id: user.id, role: user.role })
+    .from(user)
+    .where(eq(user.email, adminEmail))
+    .limit(1);
+
+  if (existing.length === 0) {
+    await createManagedUser({
+      name: adminName,
+      email: adminEmail,
+      password: adminPassword,
+      role: "ADMIN",
+    });
+    console.log(`Admin Utama (${adminEmail}) berhasil dibuat.`);
+    return;
+  }
+
+  if (existing[0].role !== "ADMIN") {
+    await db
+      .update(user)
+      .set({ role: "ADMIN", updatedAt: new Date() })
+      .where(eq(user.id, existing[0].id));
+    console.log(`Peran akun ${adminEmail} diperbarui menjadi ADMIN.`);
+  } else {
+    console.log(`Admin Utama (${adminEmail}) sudah terdaftar.`);
+  }
+}
+
 async function main() {
-  if (!process.env.DATABASE_URL && typeof process.loadEnvFile === "function") {
+  if (
+    (!process.env.DATABASE_URL || !process.env.ADMIN_EMAIL) &&
+    typeof process.loadEnvFile === "function"
+  ) {
     try {
       process.loadEnvFile();
     } catch {
@@ -68,7 +113,8 @@ async function main() {
   }
   resetSeedMemo();
   await ensureDefaultSeed();
-  console.log("Seed default units dan app_settings berhasil dijalankan.");
+  await ensureSeedAdmin();
+  console.log("Seed default units, app_settings, dan Admin Utama selesai.");
   process.exit(0);
 }
 

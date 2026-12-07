@@ -14,10 +14,20 @@ export const auth = betterAuth({
       verification,
     },
   }),
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "OPERATOR",
+        input: false,
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
+    disableSignUp: true,
     minPasswordLength: 8,
-    autoSignIn: true,
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 hari

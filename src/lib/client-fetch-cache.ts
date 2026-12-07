@@ -32,8 +32,7 @@ export async function fetchCachedJson<T>(
           invalidateClientCache();
           if (
             typeof window !== "undefined" &&
-            !window.location.pathname.startsWith("/masuk") &&
-            !window.location.pathname.startsWith("/daftar")
+            !window.location.pathname.startsWith("/masuk")
           ) {
             window.location.assign("/masuk");
           }

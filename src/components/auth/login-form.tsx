@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Building2, Eye, EyeOff, LogIn } from "lucide-react";
 import { toast } from "sonner";
@@ -190,14 +189,9 @@ export function LoginForm() {
             {submitting ? "Memproses..." : "Masuk"}
           </Button>
 
-          <p className="text-center text-xs text-slate-600">
-            Belum punya akun?{" "}
-            <Link
-              href="/daftar"
-              className="font-semibold text-[#1E3A5F] hover:underline"
-            >
-              Daftar petugas baru
-            </Link>
+          <p className="text-center text-[11px] leading-relaxed text-slate-500">
+            Akses khusus petugas Subbagian Umum &amp; Kepegawaian. Hubungi Admin
+            jika belum memiliki akun atau lupa kata sandi.
           </p>
         </CardFooter>
       </form>

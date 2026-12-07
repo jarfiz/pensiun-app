@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-const AUTH_PAGES = ["/masuk", "/daftar"];
+const AUTH_PAGES = ["/masuk"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const sessionCookie = getSessionCookie(request);
+
+  if (pathname === "/daftar" || pathname.startsWith("/daftar/")) {
+    return NextResponse.redirect(
+      new URL(sessionCookie ? "/" : "/masuk", request.url)
+    );
+  }
 
   const isAuthPage = AUTH_PAGES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
