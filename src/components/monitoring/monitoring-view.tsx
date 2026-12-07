@@ -14,6 +14,7 @@ import type {
   UrgencyCounts,
   UrgencyFilter,
 } from "@/lib/employee-queries";
+import { cn } from "@/lib/utils";
 import { EmployeeDrawer } from "./employee-drawer";
 import { FilterBar } from "./filter-bar";
 import { MonitoringTable } from "./monitoring-table";
@@ -253,21 +254,27 @@ export function MonitoringView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <a
             href={`/api/export/excel?${exportQuery}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "h-10 justify-center sm:h-9"
+            )}
           >
-            <Download className="mr-1.5 size-4" />
-            Ekspor Excel
+            <Download className="mr-1.5 size-4 shrink-0" />
+            <span>Ekspor Excel</span>
           </a>
           <Link
             href={`/laporan/cetak?${exportQuery}`}
             target="_blank"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "h-10 justify-center sm:h-9"
+            )}
           >
-            <Printer className="mr-1.5 size-4" />
-            Cetak / PDF
+            <Printer className="mr-1.5 size-4 shrink-0" />
+            <span>Cetak / PDF</span>
           </Link>
         </div>
       </div>
@@ -340,6 +347,12 @@ export function MonitoringView() {
         sortBy={sortBy}
         sortDir={sortDir}
         onSortChange={handleSortChange}
+        onSortSelect={(col, dir) => {
+          setLoading(true);
+          setSortBy(col);
+          setSortDir(dir);
+          setPage(1);
+        }}
         onPageChange={(nextPage) => {
           setLoading(true);
           setPage(nextPage);

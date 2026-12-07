@@ -48,7 +48,7 @@ const TABS: TabDef[] = [
 
 export function UrgencyTabs({ value, counts, onChange }: UrgencyTabsProps) {
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+    <div className="-mx-3.5 flex snap-x items-center gap-1.5 overflow-x-auto px-3.5 pb-1 scrollbar-none sm:mx-0 sm:px-0">
       {TABS.map((tab) => {
         const isActive =
           value === tab.id ||
@@ -61,7 +61,7 @@ export function UrgencyTabs({ value, counts, onChange }: UrgencyTabsProps) {
             type="button"
             onClick={() => onChange(tab.id)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex shrink-0 snap-start items-center gap-2 rounded-md border px-3 py-2 text-xs font-medium transition-colors sm:py-1.5",
               isActive
                 ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"

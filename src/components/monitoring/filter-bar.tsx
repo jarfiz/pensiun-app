@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { RotateCcw, Search } from "lucide-react";
+import React, { useState } from "react";
+import { ChevronDown, Filter, RotateCcw, Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Unit } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
 interface FilterBarProps {
   searchInput: string;
@@ -46,6 +48,14 @@ export function FilterBar({
   hasActiveFilters,
   onReset,
 }: FilterBarProps) {
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeDropdownCount =
+    (unitId !== "all" ? 1 : 0) +
+    (status !== "all" ? 1 : 0) +
+    (tmtYear !== "all" ? 1 : 0) +
+    (processStatus !== "all" ? 1 : 0);
+
   const unitItems: Record<string, string> = {
     all: "Semua Unit Kerja",
     ...Object.fromEntries(units.map((u) => [String(u.id), u.name])),
@@ -58,7 +68,9 @@ export function FilterBar({
   };
   const yearItems: Record<string, string> = {
     all: "Semua Tahun TMT",
-    ...Object.fromEntries(availableYears.map((yr) => [String(yr), `Tahun ${yr}`])),
+    ...Object.fromEntries(
+      availableYears.map((yr) => [String(yr), `Tahun ${yr}`])
+    ),
   };
   const processItems = {
     all: "Semua Status Berkas",
@@ -71,23 +83,53 @@ export function FilterBar({
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-3">
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-12">
-        <div className="relative lg:col-span-4">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-slate-400" />
-          <Input
-            value={searchInput}
-            onChange={(e) => onSearchInputChange(e.target.value)}
-            placeholder="Cari Nama, NIP (dengan/tanpa spasi), atau Jabatan..."
-            className="h-9 pl-8 text-sm"
-          />
+        <div className="flex items-center gap-2 md:col-span-2 lg:col-span-4">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={searchInput}
+              onChange={(e) => onSearchInputChange(e.target.value)}
+              placeholder="Cari Nama, NIP, atau Jabatan..."
+              className="h-10 pl-9 text-base sm:h-9 sm:text-sm"
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            className="h-10 shrink-0 gap-1.5 px-3 text-xs md:hidden"
+            aria-expanded={mobileFiltersOpen}
+          >
+            <Filter className="size-3.5 text-[#1E3A5F]" />
+            <span>Filter</span>
+            {activeDropdownCount > 0 && (
+              <Badge className="h-4 min-w-4 rounded-full bg-[#1E3A5F] px-1 text-[10px] text-white">
+                {activeDropdownCount}
+              </Badge>
+            )}
+            <ChevronDown
+              className={cn(
+                "size-3.5 text-slate-400 transition-transform",
+                mobileFiltersOpen && "rotate-180"
+              )}
+            />
+          </Button>
         </div>
 
-        <div className="lg:col-span-2">
+        <div
+          className={cn(
+            "grid-cols-1 gap-2.5 sm:grid-cols-2 md:col-span-2 md:grid md:grid-cols-4 lg:col-span-8",
+            mobileFiltersOpen ? "grid" : "hidden"
+          )}
+        >
           <Select
             value={unitId}
             onValueChange={(v) => onUnitIdChange(v ?? "all")}
             items={unitItems}
           >
-            <SelectTrigger className="h-9 w-full text-xs">
+            <SelectTrigger className="h-10 w-full text-xs md:h-9">
               <SelectValue placeholder="Semua Unit" />
             </SelectTrigger>
             <SelectContent>
@@ -99,15 +141,13 @@ export function FilterBar({
               ))}
             </SelectContent>
           </Select>
-        </div>
 
-        <div className="lg:col-span-2">
           <Select
             value={status}
             onValueChange={(v) => onStatusChange(v ?? "all")}
             items={statusItems}
           >
-            <SelectTrigger className="h-9 w-full text-xs">
+            <SelectTrigger className="h-10 w-full text-xs md:h-9">
               <SelectValue placeholder="Semua Status" />
             </SelectTrigger>
             <SelectContent>
@@ -117,15 +157,13 @@ export function FilterBar({
               <SelectItem value="PPPK_PART">PPPK Paruh Waktu</SelectItem>
             </SelectContent>
           </Select>
-        </div>
 
-        <div className="lg:col-span-2">
           <Select
             value={tmtYear}
             onValueChange={(v) => onTmtYearChange(v ?? "all")}
             items={yearItems}
           >
-            <SelectTrigger className="h-9 w-full text-xs">
+            <SelectTrigger className="h-10 w-full text-xs md:h-9">
               <SelectValue placeholder="Tahun TMT" />
             </SelectTrigger>
             <SelectContent>
@@ -137,15 +175,13 @@ export function FilterBar({
               ))}
             </SelectContent>
           </Select>
-        </div>
 
-        <div className="lg:col-span-2">
           <Select
             value={processStatus}
             onValueChange={(v) => onProcessStatusChange(v ?? "all")}
             items={processItems}
           >
-            <SelectTrigger className="h-9 w-full text-xs">
+            <SelectTrigger className="h-10 w-full text-xs md:h-9">
               <SelectValue placeholder="Status Berkas" />
             </SelectTrigger>
             <SelectContent>
@@ -166,7 +202,7 @@ export function FilterBar({
             variant="ghost"
             size="sm"
             onClick={onReset}
-            className="h-7 gap-1.5 text-xs text-slate-600 hover:text-slate-900"
+            className="h-8 gap-1.5 text-xs text-slate-600 hover:text-slate-900"
           >
             <RotateCcw className="size-3.5" />
             <span>Reset Filter</span>

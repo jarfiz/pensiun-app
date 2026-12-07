@@ -213,24 +213,24 @@ export function EmployeeDrawer({
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Informasi Kepegawaian
             </h3>
-            <dl className="grid grid-cols-3 gap-x-3 gap-y-2 rounded-lg border border-slate-200 bg-white p-3 text-xs">
+            <dl className="grid grid-cols-1 gap-y-1.5 rounded-lg border border-slate-200 bg-white p-3 text-xs sm:grid-cols-3 sm:gap-x-3 sm:gap-y-2">
               <dt className="text-slate-500">Jabatan</dt>
-              <dd className="col-span-2 font-medium text-slate-900">
+              <dd className="font-medium text-slate-900 sm:col-span-2">
                 {employee.positionName}
               </dd>
 
-              <dt className="text-slate-500">Pangkat / Gol</dt>
-              <dd className="col-span-2 font-mono font-medium text-slate-900">
+              <dt className="pt-1 text-slate-500 sm:pt-0">Pangkat / Gol</dt>
+              <dd className="font-mono font-medium text-slate-900 sm:col-span-2">
                 {employee.rankGrade}
               </dd>
 
-              <dt className="text-slate-500">Jenis Kelamin</dt>
-              <dd className="col-span-2 text-slate-800">
+              <dt className="pt-1 text-slate-500 sm:pt-0">Jenis Kelamin</dt>
+              <dd className="text-slate-800 sm:col-span-2">
                 {employee.gender === "L" ? "Laki-laki" : "Perempuan"}
               </dd>
 
-              <dt className="text-slate-500">Tanggal Lahir</dt>
-              <dd className="col-span-2 text-slate-800">
+              <dt className="pt-1 text-slate-500 sm:pt-0">Tanggal Lahir</dt>
+              <dd className="text-slate-800 sm:col-span-2">
                 {formatIndonesianDate(employee.birthDate)} (
                 <span className="font-mono tabular-nums">
                   {employee.metrics.age.label}
@@ -319,7 +319,7 @@ export function EmployeeDrawer({
           </div>
         </div>
 
-        <SheetFooter className="border-t border-slate-200 p-4">
+        <SheetFooter className="border-t border-slate-200 p-4 pb-6 sm:pb-4">
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-between">
             <Button
               type="button"
@@ -327,7 +327,7 @@ export function EmployeeDrawer({
               size="sm"
               disabled={saving}
               onClick={handleToggleArchive}
-              className="text-xs text-slate-700"
+              className="h-10 w-full text-xs text-slate-700 sm:h-9 sm:w-auto"
             >
               {employee.isActive ? (
                 <>
@@ -347,7 +347,7 @@ export function EmployeeDrawer({
               size="sm"
               disabled={saving}
               onClick={handleSave}
-              className="bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
+              className="h-10 w-full bg-[#1E3A5F] text-white hover:bg-[#162D4A] sm:h-9 sm:w-auto"
             >
               <Save className="mr-1.5 size-3.5" />
               {saving ? "Menyimpan..." : "Simpan Perubahan"}
