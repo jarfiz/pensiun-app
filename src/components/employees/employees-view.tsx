@@ -8,6 +8,8 @@ import {
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
+  ChevronDown,
+  Filter,
   Pencil,
   Plus,
   RotateCcw,
@@ -15,6 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -156,6 +159,7 @@ export function EmployeesView() {
   const [sortDir, setSortDir] = useState<"asc" | "desc">(() =>
     searchParams.get("sortDir") === "desc" ? "desc" : "asc"
   );
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const apiUrl = useMemo(() => {
     const params = new URLSearchParams({
@@ -378,6 +382,13 @@ export function EmployeesView() {
   };
 
   const totalCount = data?.pagination.total ?? 0;
+  const activeDropdownCount = [
+    unitId !== "all",
+    status !== "all",
+    rankGrade !== "all",
+    birthYear !== "all",
+    tmtYear !== "all",
+  ].filter(Boolean).length;
 
   return (
     <div className="space-y-4">
@@ -396,7 +407,7 @@ export function EmployeesView() {
             setEditingEmployee(null);
             setDialogOpen(true);
           }}
-          className="bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
+          className="h-10 w-full bg-[#1E3A5F] text-white hover:bg-[#162D4A] sm:h-9 sm:w-auto"
         >
           <Plus className="mr-1.5 size-4" />
           Tambah Pegawai
@@ -416,7 +427,7 @@ export function EmployeesView() {
               setTmtYear("all");
             }}
           >
-            <TabsList>
+            <TabsList className="grid w-full grid-cols-2 sm:inline-flex sm:w-fit">
               <TabsTrigger value="active">Pegawai Aktif</TabsTrigger>
               <TabsTrigger value="archived">Arsip Purna Tugas</TabsTrigger>
             </TabsList>
@@ -429,33 +440,62 @@ export function EmployeesView() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari Nama, NIP, atau Jabatan..."
-                className="h-9 pl-8 text-sm"
+                className="h-10 pl-9 text-base sm:h-9 sm:text-sm"
               />
             </div>
 
-            <div className="w-full sm:w-52">
-              <Select
-                value={`${sortBy}:${sortDir}`}
-                onValueChange={handleSortSelect}
-                items={SORT_ITEMS}
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                className="h-10 shrink-0 gap-1.5 border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 md:hidden"
+                aria-expanded={mobileFiltersOpen}
               >
-                <SelectTrigger className="h-9 w-full text-xs">
-                  <SelectValue placeholder="Urutkan" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(SORT_ITEMS).map(([val, label]) => (
-                    <SelectItem key={val} value={val}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <Filter className="size-3.5 text-slate-500" />
+                <span>Filter</span>
+                {activeDropdownCount > 0 && (
+                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#1E3A5F] font-mono text-[11px] font-semibold text-white tabular-nums">
+                    {activeDropdownCount}
+                  </span>
+                )}
+                <ChevronDown
+                  className={cn(
+                    "size-3.5 text-slate-400 transition-transform",
+                    mobileFiltersOpen && "rotate-180"
+                  )}
+                />
+              </Button>
+
+              <div className="min-w-0 flex-1 sm:w-52 sm:flex-initial">
+                <Select
+                  value={`${sortBy}:${sortDir}`}
+                  onValueChange={handleSortSelect}
+                  items={SORT_ITEMS}
+                >
+                  <SelectTrigger className="h-10 w-full text-xs sm:h-9">
+                    <SelectValue placeholder="Urutkan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(SORT_ITEMS).map(([val, label]) => (
+                      <SelectItem key={val} value={val}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Baris 2: Filter Unit, Status, Golongan, Tahun Lahir, Tahun TMT Pensiun */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+        <div
+          className={cn(
+            "grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid lg:grid-cols-5",
+            mobileFiltersOpen ? "grid" : "hidden"
+          )}
+        >
           <Select
             value={unitId}
             onValueChange={(v) => {
@@ -584,7 +624,125 @@ export function EmployeesView() {
       </div>
 
       <div className="rounded-lg border border-slate-200 bg-white">
-        <div className="max-h-[640px] overflow-x-auto overflow-y-auto">
+        {/* Tampilan Kartu Mobile */}
+        <div
+          className={cn(
+            "divide-y divide-slate-200 md:hidden",
+            loading && (data?.items.length ?? 0) > 0 && "opacity-60 transition-opacity"
+          )}
+        >
+          {loading && (data?.items.length ?? 0) === 0 ? (
+            <div className="px-4 py-12 text-center text-sm text-slate-500">
+              Memuat master data pegawai...
+            </div>
+          ) : (data?.items.length ?? 0) === 0 ? (
+            <div className="px-4 py-12 text-center text-sm text-slate-500">
+              {hasActiveFilters
+                ? "Tidak ada data pegawai yang sesuai dengan filter."
+                : tab === "active"
+                  ? "Belum ada data pegawai aktif."
+                  : "Belum ada pegawai di arsip purna tugas."}
+            </div>
+          ) : (
+            data?.items.map((emp) => (
+              <div key={emp.id} className="space-y-3 p-3.5">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-slate-900">
+                    {emp.fullName}
+                  </p>
+                  <p className="text-xs text-slate-600">{emp.positionName}</p>
+                  <p className="font-mono text-xs tabular-nums text-slate-500">
+                    {emp.formattedNip}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge
+                    variant="outline"
+                    className="border-slate-200 bg-slate-50 text-[11px] text-slate-700"
+                  >
+                    {emp.unitName}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="border-slate-200 bg-slate-50 text-[11px] text-slate-600"
+                  >
+                    {EMPLOYMENT_STATUS_SHORT[emp.employmentStatus]}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="border-slate-200 bg-white font-mono text-[11px] text-slate-700"
+                  >
+                    Gol. {emp.rankGrade}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 rounded-md border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-xs">
+                  <div>
+                    <p className="text-[11px] text-slate-500">Tanggal Lahir</p>
+                    <p className="mt-0.5 font-medium text-slate-700">
+                      {formatIndonesianDate(emp.birthDate, true)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-slate-500">TMT Pensiun</p>
+                    <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+                      {formatIndonesianDate(emp.retirementDate, true)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 border-t border-slate-100 pt-2.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-9 border-slate-200 px-2 text-xs text-slate-700"
+                    onClick={() => {
+                      setEditingEmployee(emp);
+                      setDialogOpen(true);
+                    }}
+                  >
+                    <Pencil className="mr-1 size-3.5" />
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-9 border-slate-200 px-2 text-xs text-slate-700"
+                    onClick={() => handleToggleActive(emp)}
+                  >
+                    {emp.isActive ? (
+                      <>
+                        <Archive className="mr-1 size-3.5" />
+                        Arsipkan
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="mr-1 size-3.5" />
+                        Aktifkan
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-9 border-red-200 px-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                    onClick={() => handleDelete(emp)}
+                  >
+                    <Trash2 className="mr-1 size-3.5" />
+                    Hapus
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Tabel Desktop */}
+        <div className="hidden max-h-[640px] overflow-x-auto overflow-y-auto md:block">
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-slate-50 shadow-[0_1px_0_0_#E2E8F0]">
               <TableRow className="hover:bg-slate-50">
