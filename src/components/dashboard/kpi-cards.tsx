@@ -56,23 +56,25 @@ export function KpiCards({
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <Link key={card.title} href={card.href} className="group block">
             <Card className="h-full border-slate-200 bg-white transition-colors group-hover:border-[#1E3A5F]/50">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-3.5 pb-1.5 sm:p-6 sm:pb-2">
+                <CardTitle className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs">
                   {card.title}
                 </CardTitle>
-                <Icon className={`size-4 ${card.accentClass}`} />
+                <Icon className={`size-4 shrink-0 ${card.accentClass}`} />
               </CardHeader>
-              <CardContent>
-                <div className="font-mono text-3xl font-bold tabular-nums text-slate-900">
+              <CardContent className="p-3.5 pt-0 sm:p-6 sm:pt-0">
+                <div className="font-mono text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl">
                   {card.value}
                 </div>
-                <p className="mt-1.5 text-xs text-slate-500">{card.subtitle}</p>
+                <p className="mt-1 line-clamp-2 text-[11px] text-slate-500 sm:mt-1.5 sm:text-xs">
+                  {card.subtitle}
+                </p>
               </CardContent>
             </Card>
           </Link>

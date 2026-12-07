@@ -49,7 +49,54 @@ export function WatchlistTable({ employees }: WatchlistTableProps) {
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="divide-y divide-slate-200 border-t border-slate-200 md:hidden">
+          {top8.length === 0 ? (
+            <div className="py-10 text-center text-sm text-slate-500">
+              Belum ada data pegawai aktif.
+            </div>
+          ) : (
+            top8.map((emp) => {
+              const meta = URGENCY_META[emp.metrics.urgency];
+              return (
+                <Link
+                  key={emp.id}
+                  href={`/monitoring?q=${encodeURIComponent(emp.nip)}`}
+                  className="block p-3.5 transition-colors active:bg-slate-50"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">
+                        {emp.fullName}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
+                        {emp.formattedNip}
+                      </p>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "shrink-0 border text-[11px] tabular-nums",
+                        meta.badgeClass
+                      )}
+                    >
+                      {emp.metrics.remaining.label}
+                    </Badge>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-600">
+                    <span className="truncate">{emp.unitName}</span>
+                    <span className="shrink-0 font-mono font-semibold tabular-nums text-slate-900">
+                      TMT {formatIndonesianDate(emp.retirementDate, true)}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
           <Table>
             <TableHeader className="bg-slate-50">
               <TableRow>

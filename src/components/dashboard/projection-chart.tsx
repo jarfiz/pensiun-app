@@ -85,7 +85,7 @@ export function ProjectionChart({ employees, units }: ProjectionChartProps) {
           onValueChange={(v) => setUnitFilter(v ?? "all")}
           items={unitItems}
         >
-          <SelectTrigger className="h-8 w-48 text-xs">
+          <SelectTrigger className="h-9 w-full text-xs sm:h-8 sm:w-48">
             <SelectValue placeholder="Semua Unit" />
           </SelectTrigger>
           <SelectContent>
@@ -100,7 +100,7 @@ export function ProjectionChart({ employees, units }: ProjectionChartProps) {
       </CardHeader>
 
       <CardContent>
-        <div className="h-[280px] w-full">
+        <div className="h-[220px] w-full sm:h-[280px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={chartData}
@@ -113,7 +113,8 @@ export function ProjectionChart({ employees, units }: ProjectionChartProps) {
               />
               <XAxis
                 dataKey="year"
-                tick={{ fontSize: 12, fill: "#475569" }}
+                interval="preserveStartEnd"
+                tick={{ fontSize: 11, fill: "#475569" }}
                 axisLine={{ stroke: "#CBD5E1" }}
                 tickLine={false}
               />

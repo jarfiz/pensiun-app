@@ -77,23 +77,26 @@ export function DashboardView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
           <Link
             href="/impor-laporan"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "h-10 justify-center sm:h-9"
+            )}
           >
-            <FileSpreadsheet className="mr-1.5 size-4" />
-            Impor Excel BRIDA
+            <FileSpreadsheet className="mr-1.5 size-4 shrink-0" />
+            <span className="truncate">Impor Excel</span>
           </Link>
           <Link
             href="/monitoring"
             className={cn(
               buttonVariants({ size: "sm" }),
-              "bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
+              "h-10 justify-center bg-[#1E3A5F] text-white hover:bg-[#162D4A] sm:h-9"
             )}
           >
-            <span>Buka Monitoring</span>
-            <ArrowRight className="ml-1.5 size-4" />
+            <span className="truncate">Monitoring</span>
+            <ArrowRight className="ml-1.5 size-4 shrink-0" />
           </Link>
         </div>
       </div>
