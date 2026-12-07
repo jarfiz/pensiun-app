@@ -11,6 +11,7 @@ Sistem Informasi Monitoring Pensiun Pegawai untuk **BRIDA & UPTB Provinsi Sumate
   - Impor langsung file Excel multi-sheet format BRIDA (`DATA PEGAWAI BRIDA DAN UPTB BRIDA.xlsx`) lengkap dengan deteksi blok PNS / PPPK Penuh / PPPK Paruh, sanitasi non-breaking space (`\xa0`) pada NIP, pratinjau validasi, dan mode upsert aman.
   - Ekspor laporan `.xlsx` terfilter dan pratinjau cetak formal A4 Landscape (`/laporan/cetak`).
 - **Pengaturan (`/pengaturan`)**: Konfigurasi identitas instansi untuk kop cetak, default BUP, metode TMT, dan ambang peringatan dengan kalkulasi ulang TMT massal.
+- **Autentikasi (`/masuk`, `/daftar`)**: Proteksi seluruh halaman dan endpoint API menggunakan `better-auth` (email & kata sandi dengan session cache di PostgreSQL).
 
 ## Prasyarat
 
@@ -36,6 +37,8 @@ cp .env.example .env
 
 ```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sim_pensiun_brida"
+BETTER_AUTH_SECRET="ganti-dengan-random-secret-32-byte"
+BETTER_AUTH_URL="http://localhost:3000"
 ```
 
 3. **Migrasi & Seed Database (Drizzle ORM):**
