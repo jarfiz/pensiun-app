@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, isDatabaseConfigured } from "@/db";
 import { appSettings, employees } from "@/db/schema";
+import { requireApiSession } from "@/lib/auth-guard";
 import {
   getAppSettingsOrDefault,
   invalidateEmployeeCache,
@@ -23,8 +24,11 @@ const updateSettingsSchema = z.object({
 
 const UPDATE_CHUNK_SIZE = 100;
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const { unauthorizedResponse } = await requireApiSession(request);
+    if (unauthorizedResponse) return unauthorizedResponse;
+
     const settings = await getAppSettingsOrDefault();
     return NextResponse.json({
       settings,
@@ -41,6 +45,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
+  const { unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "Database PostgreSQL belum dikonfigurasi (DATABASE_URL kosong)." },

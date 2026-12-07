@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
+import { requireApiSession } from "@/lib/auth-guard";
 import {
   queryEmployees,
   type EmployeeSortBy,
@@ -9,6 +10,9 @@ import { buildRetirementExcelBuffer } from "@/lib/excel-exporter";
 
 export async function GET(request: NextRequest) {
   try {
+    const { unauthorizedResponse } = await requireApiSession(request);
+    if (unauthorizedResponse) return unauthorizedResponse;
+
     const sp = request.nextUrl.searchParams;
     const q = sp.get("q") ?? undefined;
     const unitIdParam = sp.get("unitId");

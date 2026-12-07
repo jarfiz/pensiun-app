@@ -28,6 +28,17 @@ export async function fetchCachedJson<T>(
   if (!request) {
     request = fetch(url)
       .then(async (res) => {
+        if (res.status === 401) {
+          invalidateClientCache();
+          if (
+            typeof window !== "undefined" &&
+            !window.location.pathname.startsWith("/masuk") &&
+            !window.location.pathname.startsWith("/daftar")
+          ) {
+            window.location.assign("/masuk");
+          }
+          throw new Error("Sesi telah berakhir. Mengalihkan ke halaman masuk...");
+        }
         if (!res.ok) {
           let message = "Gagal memuat data.";
           try {

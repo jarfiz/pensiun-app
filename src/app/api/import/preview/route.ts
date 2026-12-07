@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { inArray } from "drizzle-orm";
 import { db, isDatabaseConfigured } from "@/db";
 import { employees } from "@/db/schema";
+import { requireApiSession } from "@/lib/auth-guard";
 import { getAppSettingsOrDefault } from "@/lib/employee-queries";
 import { parseBridaExcel } from "@/lib/excel-importer";
 
 export async function POST(request: NextRequest) {
   try {
+    const { unauthorizedResponse } = await requireApiSession(request);
+    if (unauthorizedResponse) return unauthorizedResponse;
+
     const formData = await request.formData();
     const file = formData.get("file");
 

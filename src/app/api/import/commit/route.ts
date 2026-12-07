@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, isDatabaseConfigured } from "@/db";
 import { employees, units, type NewEmployee } from "@/db/schema";
 import { ensureDefaultSeed } from "@/db/seed";
+import { requireApiSession } from "@/lib/auth-guard";
 import {
   getAppSettingsOrDefault,
   invalidateEmployeeCache,
@@ -29,6 +30,9 @@ const commitPayloadSchema = z.object({
 const CHUNK_SIZE = 100;
 
 export async function POST(request: NextRequest) {
+  const { unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "Database PostgreSQL belum dikonfigurasi (DATABASE_URL kosong)." },

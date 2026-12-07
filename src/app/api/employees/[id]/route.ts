@@ -3,6 +3,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db, isDatabaseConfigured } from "@/db";
 import { employees } from "@/db/schema";
+import { requireApiSession } from "@/lib/auth-guard";
 import {
   getAppSettingsOrDefault,
   invalidateEmployeeCache,
@@ -26,9 +27,12 @@ const updateEmployeeSchema = z.object({
 });
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const { unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "Database PostgreSQL belum dikonfigurasi." },
@@ -62,6 +66,9 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const { unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "Database PostgreSQL belum dikonfigurasi." },
@@ -184,9 +191,12 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const { unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "Database PostgreSQL belum dikonfigurasi." },
