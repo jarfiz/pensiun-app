@@ -241,7 +241,7 @@ export function AccountManagementPanel({
           type="button"
           size="sm"
           onClick={() => setCreateOpen(true)}
-          className="bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
+          className="h-10 w-full bg-[#1E3A5F] text-white hover:bg-[#162D4A] sm:h-9 sm:w-auto"
         >
           <UserPlus className="mr-1.5 size-4" />
           Tambah Akun
@@ -249,7 +249,105 @@ export function AccountManagementPanel({
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="overflow-x-auto border-t border-slate-200">
+        {/* Tampilan Kartu Mobile */}
+        <div className="divide-y divide-slate-200 border-t border-slate-200 md:hidden">
+          {loading && users.length === 0 ? (
+            <div className="px-4 py-8 text-center text-sm text-slate-500">
+              Memuat daftar akun...
+            </div>
+          ) : users.length === 0 ? (
+            <div className="px-4 py-8 text-center text-sm text-slate-500">
+              Belum ada akun pengguna.
+            </div>
+          ) : (
+            users.map((row) => {
+              const isSelf = row.id === currentUserId;
+              const createdIso = String(row.createdAt).slice(0, 10);
+              return (
+                <div key={row.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-semibold text-slate-900">
+                          {row.name}
+                        </span>
+                        {isSelf && (
+                          <Badge
+                            variant="outline"
+                            className="border-sky-200 bg-sky-50 text-[10px] text-sky-800"
+                          >
+                            Akun Anda
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="truncate text-xs text-slate-600">
+                        {row.email}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Terdaftar {formatIndonesianDate(createdIso, true)}
+                      </p>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "shrink-0 text-xs",
+                        row.role === "ADMIN"
+                          ? "border-[#1E3A5F]/30 bg-[#1E3A5F]/10 text-[#1E3A5F]"
+                          : "border-slate-200 bg-slate-50 text-slate-700"
+                      )}
+                    >
+                      {row.role === "ADMIN" ? "Admin" : "Operator"}
+                    </Badge>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isSelf}
+                      onClick={() => handleToggleRole(row)}
+                      className="h-9 border-slate-200 px-2.5 text-xs text-slate-700"
+                    >
+                      <ShieldCheck className="mr-1 size-3.5" />
+                      {row.role === "ADMIN"
+                        ? "Jadikan Operator"
+                        : "Jadikan Admin"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setResetTarget(row);
+                        setResetPassword("");
+                        setResetConfirm("");
+                      }}
+                      className="h-9 border-slate-200 px-2.5 text-xs text-slate-700"
+                    >
+                      <KeyRound className="mr-1 size-3.5" />
+                      Reset Sandi
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isSelf}
+                      onClick={() => handleDeleteUser(row)}
+                      className="h-9 border-red-200 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="mr-1 size-3.5" />
+                      Hapus
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Tabel Desktop */}
+        <div className="hidden overflow-x-auto border-t border-slate-200 md:block">
           <Table>
             <TableHeader className="bg-slate-50">
               <TableRow>

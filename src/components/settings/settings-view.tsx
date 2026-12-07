@@ -162,10 +162,18 @@ export function SettingsView() {
       </div>
 
       <Tabs defaultValue="instansi" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="instansi">Instansi &amp; BUP</TabsTrigger>
-          <TabsTrigger value="keamanan">Ubah Kata Sandi</TabsTrigger>
-          {isAdmin && <TabsTrigger value="akun">Manajemen Akun</TabsTrigger>}
+        <TabsList className="flex w-full justify-start overflow-x-auto scrollbar-none sm:inline-flex sm:w-fit">
+          <TabsTrigger value="instansi" className="shrink-0">
+            Instansi &amp; BUP
+          </TabsTrigger>
+          <TabsTrigger value="keamanan" className="shrink-0">
+            Ubah Kata Sandi
+          </TabsTrigger>
+          {isAdmin && (
+            <TabsTrigger value="akun" className="shrink-0">
+              Manajemen Akun
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="instansi" className="space-y-4">
@@ -348,7 +356,7 @@ export function SettingsView() {
                 <Button
                   type="submit"
                   disabled={loading || saving || !dbConfigured}
-                  className="bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
+                  className="h-10 w-full bg-[#1E3A5F] text-white hover:bg-[#162D4A] sm:h-9 sm:w-auto"
                 >
                   <Save className="mr-1.5 size-4" />
                   {saving ? "Menyimpan..." : "Simpan Pengaturan"}

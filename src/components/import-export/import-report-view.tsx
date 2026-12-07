@@ -167,9 +167,9 @@ export function ImportReportView() {
       </div>
 
       <Tabs defaultValue="import" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="import">Impor Data Excel</TabsTrigger>
-          <TabsTrigger value="reports">Pusat Laporan Siap Cetak</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:inline-flex sm:w-fit">
+          <TabsTrigger value="import">Impor Excel</TabsTrigger>
+          <TabsTrigger value="reports">Pusat Laporan</TabsTrigger>
         </TabsList>
 
         <TabsContent value="import" className="space-y-4">
@@ -287,7 +287,7 @@ export function ImportReportView() {
                 <Button
                   onClick={handleCommit}
                   disabled={committing || preview.rows.length === 0}
-                  className="bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
+                  className="h-10 w-full bg-[#1E3A5F] text-white hover:bg-[#162D4A] sm:h-9 sm:w-auto"
                 >
                   <UploadCloud className="mr-1.5 size-4" />
                   {committing ? "Menyimpan ke Database..." : "Konfirmasi Impor"}
@@ -336,27 +336,30 @@ export function ImportReportView() {
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col justify-between gap-4">
                   <p className="text-xs text-slate-600">{preset.description}</p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                     <a
                       href={`/api/export/excel?${preset.excelQuery}`}
-                      className={buttonVariants({
-                        variant: "outline",
-                        size: "sm",
-                      })}
+                      className={cn(
+                        buttonVariants({
+                          variant: "outline",
+                          size: "sm",
+                        }),
+                        "h-10 justify-center sm:h-9"
+                      )}
                     >
-                      <Download className="mr-1.5 size-3.5" />
-                      Ekspor Excel
+                      <Download className="mr-1.5 size-3.5 shrink-0" />
+                      <span>Ekspor Excel</span>
                     </a>
                     <Link
                       href={`/laporan/cetak?${preset.query}&title=${encodeURIComponent(preset.printTitle)}`}
                       target="_blank"
                       className={cn(
                         buttonVariants({ size: "sm" }),
-                        "bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
+                        "h-10 justify-center bg-[#1E3A5F] text-white hover:bg-[#162D4A] sm:h-9"
                       )}
                     >
-                      <Printer className="mr-1.5 size-3.5" />
-                      Cetak / PDF
+                      <Printer className="mr-1.5 size-3.5 shrink-0" />
+                      <span>Cetak / PDF</span>
                     </Link>
                   </div>
                 </CardContent>
