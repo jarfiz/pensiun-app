@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { signOut, useSession } from "@/lib/auth-client";
@@ -78,6 +79,7 @@ function SidebarContent({
   pathname,
   userName,
   userEmail,
+  userRole,
   signingOut,
   onSignOut,
   onNavigate,
@@ -85,6 +87,7 @@ function SidebarContent({
   pathname: string;
   userName?: string | null;
   userEmail?: string | null;
+  userRole?: string | null;
   signingOut: boolean;
   onSignOut: () => void;
   onNavigate?: () => void;
@@ -139,11 +142,26 @@ function SidebarContent({
       <div className="space-y-3 border-t border-slate-200 p-4">
         {userName && (
           <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
-            <p className="truncate text-xs font-semibold text-slate-900">
-              {userName}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="truncate text-xs font-semibold text-slate-900">
+                {userName}
+              </p>
+              <Badge
+                variant="outline"
+                className={cn(
+                  "shrink-0 px-1.5 py-0 text-[10px] font-semibold",
+                  userRole === "ADMIN"
+                    ? "border-[#1E3A5F]/30 bg-[#1E3A5F]/10 text-[#1E3A5F]"
+                    : "border-slate-200 bg-white text-slate-600"
+                )}
+              >
+                {userRole === "ADMIN" ? "Admin" : "Operator"}
+              </Badge>
+            </div>
             {userEmail && (
-              <p className="truncate text-[11px] text-slate-500">{userEmail}</p>
+              <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                {userEmail}
+              </p>
             )}
           </div>
         )}
@@ -191,8 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Halaman cetak PDF A4 serta halaman autentikasi tidak menggunakan sidebar/header shell
   if (
     pathname.startsWith("/laporan/cetak") ||
-    pathname.startsWith("/masuk") ||
-    pathname.startsWith("/daftar")
+    pathname.startsWith("/masuk")
   ) {
     return <>{children}</>;
   }
@@ -224,6 +241,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           pathname={pathname}
           userName={session?.user?.name}
           userEmail={session?.user?.email}
+          userRole={session?.user?.role}
           signingOut={signingOut}
           onSignOut={handleSignOut}
         />
@@ -237,6 +255,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             pathname={pathname}
             userName={session?.user?.name}
             userEmail={session?.user?.email}
+            userRole={session?.user?.role}
             signingOut={signingOut}
             onSignOut={handleSignOut}
             onNavigate={() => setMobileOpen(false)}

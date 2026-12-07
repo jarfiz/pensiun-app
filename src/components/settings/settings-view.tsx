@@ -14,12 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { AppSettings, TmtRule } from "@/db/schema";
+import { useSession } from "@/lib/auth-client";
 import {
   fetchCachedJson,
   getCachedJson,
   invalidateClientCache,
 } from "@/lib/client-fetch-cache";
+import { AccountManagementPanel } from "./account-management-panel";
+import { ChangePasswordPanel } from "./change-password-panel";
 
 interface SettingsApiResponse {
   settings: AppSettings;
@@ -29,6 +33,9 @@ interface SettingsApiResponse {
 const SETTINGS_API_URL = "/api/settings";
 
 export function SettingsView() {
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === "ADMIN";
+
   const [initialCache] = useState<SettingsApiResponse | null>(() =>
     getCachedJson<SettingsApiResponse>(SETTINGS_API_URL)
   );
@@ -143,192 +150,224 @@ export function SettingsView() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-4xl space-y-4">
       <div>
         <h1 className="text-xl font-bold tracking-tight text-slate-900">
           Pengaturan Aplikasi
         </h1>
         <p className="text-sm text-slate-600">
-          Konfigurasi identitas instansi untuk kop cetak, usia default BUP, aturan TMT, dan ambang peringatan.
+          Konfigurasi identitas instansi, aturan BUP &amp; TMT, keamanan akun,
+          dan manajemen pengguna.
         </p>
       </div>
 
-      {!dbConfigured && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
-          Database PostgreSQL belum terhubung (<code>DATABASE_URL</code> belum diatur). Perubahan pengaturan baru dapat disimpan setelah database aktif.
-        </div>
-      )}
+      <Tabs defaultValue="instansi" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="instansi">Instansi &amp; BUP</TabsTrigger>
+          <TabsTrigger value="keamanan">Ubah Kata Sandi</TabsTrigger>
+          {isAdmin && <TabsTrigger value="akun">Manajemen Akun</TabsTrigger>}
+        </TabsList>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Card className="border-slate-200 bg-white">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-slate-900">
-              Identitas Instansi (Kop Laporan Cetak)
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700">
-                Nama Instansi
-              </label>
-              <Input
-                value={institutionName}
-                onChange={(e) => setInstitutionName(e.target.value)}
-                disabled={loading}
-                required
-              />
+        <TabsContent value="instansi" className="space-y-4">
+          {!dbConfigured && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+              Database PostgreSQL belum terhubung (<code>DATABASE_URL</code> belum diatur). Perubahan pengaturan baru dapat disimpan setelah database aktif.
             </div>
+          )}
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700">
-                Sub-nama Instansi / Pemerintah Daerah
-              </label>
-              <Input
-                value={institutionSubname}
-                onChange={(e) => setInstitutionSubname(e.target.value)}
-                disabled={loading}
-                required
-              />
+          {session && !isAdmin && (
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+              Hanya Admin yang dapat mengubah pengaturan global instansi &amp; BUP.
             </div>
-          </CardContent>
-        </Card>
+          )}
 
-        <Card className="border-slate-200 bg-white">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-slate-900">
-              Aturan BUP &amp; Perhitungan TMT Pensiun
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Usia Default BUP (Tahun)
-                </label>
-                <Input
-                  type="number"
-                  min={50}
-                  max={75}
-                  value={defaultBupAge}
-                  onChange={(e) => setDefaultBupAge(e.target.value)}
-                  disabled={loading}
-                  className="font-mono"
-                  required
-                />
-                <p className="text-[11px] text-slate-500">
-                  Standar default aplikasi adalah 60 tahun.
-                </p>
-              </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Card className="border-slate-200 bg-white">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-semibold text-slate-900">
+                  Identitas Instansi (Kop Laporan Cetak)
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-700">
+                    Nama Instansi
+                  </label>
+                  <Input
+                    value={institutionName}
+                    onChange={(e) => setInstitutionName(e.target.value)}
+                    disabled={loading || !isAdmin}
+                    required
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Metode Perhitungan TMT Pensiun
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-700">
+                    Sub-nama Instansi / Pemerintah Daerah
+                  </label>
+                  <Input
+                    value={institutionSubname}
+                    onChange={(e) => setInstitutionSubname(e.target.value)}
+                    disabled={loading || !isAdmin}
+                    required
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-slate-200 bg-white">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-semibold text-slate-900">
+                  Aturan BUP &amp; Perhitungan TMT Pensiun
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-slate-700">
+                      Usia Default BUP (Tahun)
+                    </label>
+                    <Input
+                      type="number"
+                      min={50}
+                      max={75}
+                      value={defaultBupAge}
+                      onChange={(e) => setDefaultBupAge(e.target.value)}
+                      disabled={loading || !isAdmin}
+                      className="font-mono"
+                      required
+                    />
+                    <p className="text-[11px] text-slate-500">
+                      Standar default aplikasi adalah 60 tahun.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-slate-700">
+                      Metode Perhitungan TMT Pensiun
+                    </label>
+                    <Select
+                      value={tmtRule}
+                      onValueChange={(v) => setTmtRule(v as TmtRule)}
+                      disabled={loading || !isAdmin}
+                      items={{
+                        FIRST_OF_NEXT_MONTH:
+                          "Tanggal 1 Bulan Berikutnya (Standar BKN)",
+                        EXACT_BIRTHDAY: "Tepat Tanggal Ulang Tahun",
+                      }}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="FIRST_OF_NEXT_MONTH">
+                          Tanggal 1 Bulan Berikutnya (Standar BKN)
+                        </SelectItem>
+                        <SelectItem value="EXACT_BIRTHDAY">
+                          Tepat Tanggal Ulang Tahun
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                  <Checkbox
+                    checked={recalculateExistingBup}
+                    onCheckedChange={(v) =>
+                      setRecalculateExistingBup(Boolean(v))
+                    }
+                    disabled={loading || !isAdmin}
+                  />
+                  <span>
+                    Terapkan perubahan usia default BUP ke pegawai yang masih menggunakan BUP default sebelumnya
+                  </span>
                 </label>
-                <Select
-                  value={tmtRule}
-                  onValueChange={(v) => setTmtRule(v as TmtRule)}
-                  disabled={loading}
-                  items={{
-                    FIRST_OF_NEXT_MONTH:
-                      "Tanggal 1 Bulan Berikutnya (Standar BKN)",
-                    EXACT_BIRTHDAY: "Tepat Tanggal Ulang Tahun",
-                  }}
+              </CardContent>
+            </Card>
+
+            <Card className="border-slate-200 bg-white">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-semibold text-slate-900">
+                  Ambang Batas Peringatan (Bulan)
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-slate-700">
+                      Kritis (≤ Bulan)
+                    </label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={24}
+                      value={criticalMonths}
+                      onChange={(e) => setCriticalMonths(e.target.value)}
+                      disabled={loading || !isAdmin}
+                      className="font-mono"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-slate-700">
+                      Siaga (≤ Bulan)
+                    </label>
+                    <Input
+                      type="number"
+                      min={2}
+                      max={36}
+                      value={warningMonths}
+                      onChange={(e) => setWarningMonths(e.target.value)}
+                      disabled={loading || !isAdmin}
+                      className="font-mono"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-slate-700">
+                      Persiapan (≤ Bulan)
+                    </label>
+                    <Input
+                      type="number"
+                      min={6}
+                      max={60}
+                      value={upcomingMonths}
+                      onChange={(e) => setUpcomingMonths(e.target.value)}
+                      disabled={loading || !isAdmin}
+                      className="font-mono"
+                      required
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {isAdmin && (
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  disabled={loading || saving || !dbConfigured}
+                  className="bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
                 >
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="FIRST_OF_NEXT_MONTH">
-                      Tanggal 1 Bulan Berikutnya (Standar BKN)
-                    </SelectItem>
-                    <SelectItem value="EXACT_BIRTHDAY">
-                      Tepat Tanggal Ulang Tahun
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                  <Save className="mr-1.5 size-4" />
+                  {saving ? "Menyimpan..." : "Simpan Pengaturan"}
+                </Button>
               </div>
-            </div>
+            )}
+          </form>
+        </TabsContent>
 
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
-              <Checkbox
-                checked={recalculateExistingBup}
-                onCheckedChange={(v) => setRecalculateExistingBup(Boolean(v))}
-              />
-              <span>
-                Terapkan perubahan usia default BUP ke pegawai yang masih menggunakan BUP default sebelumnya
-              </span>
-            </label>
-          </CardContent>
-        </Card>
+        <TabsContent value="keamanan">
+          <ChangePasswordPanel />
+        </TabsContent>
 
-        <Card className="border-slate-200 bg-white">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-slate-900">
-              Ambang Batas Peringatan (Bulan)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Kritis (≤ Bulan)
-                </label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={24}
-                  value={criticalMonths}
-                  onChange={(e) => setCriticalMonths(e.target.value)}
-                  disabled={loading}
-                  className="font-mono"
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Siaga (≤ Bulan)
-                </label>
-                <Input
-                  type="number"
-                  min={2}
-                  max={36}
-                  value={warningMonths}
-                  onChange={(e) => setWarningMonths(e.target.value)}
-                  disabled={loading}
-                  className="font-mono"
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Persiapan (≤ Bulan)
-                </label>
-                <Input
-                  type="number"
-                  min={6}
-                  max={60}
-                  value={upcomingMonths}
-                  onChange={(e) => setUpcomingMonths(e.target.value)}
-                  disabled={loading}
-                  className="font-mono"
-                  required
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            disabled={loading || saving || !dbConfigured}
-            className="bg-[#1E3A5F] text-white hover:bg-[#162D4A]"
-          >
-            <Save className="mr-1.5 size-4" />
-            {saving ? "Menyimpan..." : "Simpan Pengaturan"}
-          </Button>
-        </div>
-      </form>
+        {isAdmin && (
+          <TabsContent value="akun">
+            <AccountManagementPanel currentUserId={session?.user?.id ?? ""} />
+          </TabsContent>
+        )}
+      </Tabs>
     </div>
   );
 }
