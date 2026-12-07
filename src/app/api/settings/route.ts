@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, isDatabaseConfigured } from "@/db";
 import { appSettings, employees } from "@/db/schema";
-import { requireApiSession } from "@/lib/auth-guard";
+import { requireAdminSession, requireApiSession } from "@/lib/auth-guard";
 import {
   getAppSettingsOrDefault,
   invalidateEmployeeCache,
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const { unauthorizedResponse } = await requireApiSession(request);
+  const { unauthorizedResponse } = await requireAdminSession(request);
   if (unauthorizedResponse) return unauthorizedResponse;
 
   if (!isDatabaseConfigured()) {
