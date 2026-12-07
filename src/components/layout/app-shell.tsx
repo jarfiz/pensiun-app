@@ -2,7 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import {
@@ -11,12 +11,17 @@ import {
   ChevronRight,
   FileSpreadsheet,
   LayoutDashboard,
+  LogOut,
   Menu,
   Settings,
+  User,
   Users,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { signOut, useSession } from "@/lib/auth-client";
+import { invalidateClientCache } from "@/lib/client-fetch-cache";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -71,9 +76,17 @@ function getBreadcrumbLabel(pathname: string): string {
 
 function SidebarContent({
   pathname,
+  userName,
+  userEmail,
+  signingOut,
+  onSignOut,
   onNavigate,
 }: {
   pathname: string;
+  userName?: string | null;
+  userEmail?: string | null;
+  signingOut: boolean;
+  onSignOut: () => void;
   onNavigate?: () => void;
 }) {
   return (
@@ -123,7 +136,30 @@ function SidebarContent({
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-4">
+      <div className="space-y-3 border-t border-slate-200 p-4">
+        {userName && (
+          <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
+            <p className="truncate text-xs font-semibold text-slate-900">
+              {userName}
+            </p>
+            {userEmail && (
+              <p className="truncate text-[11px] text-slate-500">{userEmail}</p>
+            )}
+          </div>
+        )}
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={signingOut}
+          onClick={onSignOut}
+          className="w-full justify-start text-xs text-slate-700 hover:bg-red-50 hover:text-red-700"
+        >
+          <LogOut className="mr-2 size-3.5" />
+          <span>{signingOut ? "Keluar..." : "Keluar"}</span>
+        </Button>
+
         <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Subbagian Umum &amp; Kepegawaian
@@ -141,25 +177,56 @@ const emptySubscribe = () => () => {};
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const { data: session } = useSession();
+
   const todayLabel = useSyncExternalStore(
     emptySubscribe,
     () => format(new Date(), "EEEE, dd MMMM yyyy", { locale: idLocale }),
     () => ""
   );
 
-  // Halaman cetak PDF A4 tidak menggunakan sidebar/header shell
-  if (pathname.startsWith("/laporan/cetak")) {
+  // Halaman cetak PDF A4 serta halaman autentikasi tidak menggunakan sidebar/header shell
+  if (
+    pathname.startsWith("/laporan/cetak") ||
+    pathname.startsWith("/masuk") ||
+    pathname.startsWith("/daftar")
+  ) {
     return <>{children}</>;
   }
 
   const currentTitle = getBreadcrumbLabel(pathname);
 
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      invalidateClientCache();
+      toast.success("Anda telah keluar dari sistem.");
+      router.replace("/masuk");
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal keluar dari sistem.");
+    } finally {
+      setSigningOut(false);
+      setMobileOpen(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-slate-50">
       {/* Desktop Fixed Sidebar */}
       <aside className="no-print hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block">
-        <SidebarContent pathname={pathname} />
+        <SidebarContent
+          pathname={pathname}
+          userName={session?.user?.name}
+          userEmail={session?.user?.email}
+          signingOut={signingOut}
+          onSignOut={handleSignOut}
+        />
       </aside>
 
       {/* Mobile Sidebar Drawer */}
@@ -168,6 +235,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
           <SidebarContent
             pathname={pathname}
+            userName={session?.user?.name}
+            userEmail={session?.user?.email}
+            signingOut={signingOut}
+            onSignOut={handleSignOut}
             onNavigate={() => setMobileOpen(false)}
           />
         </SheetContent>
@@ -201,7 +272,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="hidden items-center gap-2 text-xs font-medium text-slate-500 sm:flex">
+          <div className="hidden items-center gap-3 text-xs font-medium text-slate-500 sm:flex">
+            {session?.user?.name && (
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700">
+                <User className="size-3.5 text-[#1E3A5F]" />
+                <span className="max-w-[160px] truncate">
+                  {session.user.name}
+                </span>
+              </span>
+            )}
             <span>{todayLabel}</span>
           </div>
         </header>
